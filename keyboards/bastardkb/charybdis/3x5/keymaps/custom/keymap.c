@@ -28,6 +28,7 @@ enum charybdis_keymap_layers {
     LAYER_POINTER,
     LAYER_NUMERAL,
     LAYER_SYMBOLS,
+    LAYER_GAME,
 };
 
 // Custom keycodes
@@ -41,9 +42,11 @@ enum custom_keycodes {
 
 // Combo definitions
 const uint16_t PROGMEM lang_combo[] = {LCTL_T(KC_D), LSFT_T(KC_F), COMBO_END};
+const uint16_t PROGMEM game_toggle_combo[] = {KC_M, KC_COMM, KC_DOT, LT(LAYER_POINTER, KC_SLSH), COMBO_END};
 
 combo_t key_combos[] = {
     COMBO(lang_combo, LGUI(KC_SPC)),
+    COMBO(game_toggle_combo, TG(LAYER_GAME)),
 };
 
 // Caret scroll mode state
@@ -126,7 +129,7 @@ static uint16_t auto_pointer_layer_timer = 0;
  * symmetrical to accomodate the left- and right-hand trackball.
  */
 #define LAYOUT_LAYER_MEDIA                                                                    \
-    XXXXXXX,RGB_RMOD, RGB_TOG, RGB_MOD, XXXXXXX, XXXXXXX,RGB_RMOD, RGB_TOG, RGB_MOD, XXXXXXX, \
+    XXXXXXX, RM_PREV, RM_TOGG, RM_NEXT, XXXXXXX, XXXXXXX, RM_PREV, RM_TOGG, RM_NEXT, XXXXXXX, \
     KC_MPRV, KC_VOLD, KC_MUTE, KC_VOLU, KC_MNXT, KC_MPRV, KC_VOLD, KC_MUTE, KC_VOLU, KC_MNXT, \
     XXXXXXX, XXXXXXX, XXXXXXX,  EE_CLR, QK_BOOT, QK_BOOT,  EE_CLR, XXXXXXX, XXXXXXX, XXXXXXX, \
                       _______, KC_MPLY, KC_MSTP, KC_MSTP, KC_MPLY
@@ -136,7 +139,7 @@ static uint16_t auto_pointer_layer_timer = 0;
     QK_BOOT,  EE_CLR, XXXXXXX, DPI_MOD, S_D_MOD, S_D_MOD, DPI_MOD, XXXXXXX,  EE_CLR, QK_BOOT, \
     ______________HOME_ROW_GACS_L______________, XXXXXXX,  VS_DEF, VS_IMPL,  VS_REF, XXXXXXX, \
     _______, CRTSCRX, CRTSCRY, DRGSCRL, SNIPING, SNIPING, DRGSCRL, CRTSCRY, CRTSCRX, _______, \
-                      KC_BTN2, KC_BTN1, KC_BTN3, KC_BTN4, KC_BTN5
+                      MS_BTN2, MS_BTN1, MS_BTN3, MS_BTN4, MS_BTN5
 
 /**
  * \brief Navigation layer.
@@ -177,6 +180,20 @@ static uint16_t auto_pointer_layer_timer = 0;
     KC_COLN,  KC_DLR, KC_PERC, KC_CIRC, KC_PLUS, ______________HOME_ROW_GACS_R______________, \
     KC_TILD, KC_EXLM,   KC_AT, KC_HASH, KC_PIPE, _______________DEAD_HALF_ROW_______________, \
                       KC_LPRN, KC_RPRN, KC_UNDS, _______, XXXXXXX
+
+/**
+ * \brief Game layer.
+ *
+ * WASD-style layer for Elden Ring Nightreign and similar games. Left hand has
+ * direct (non-mod-tap) Shift/Ctrl/Tab and the alpha cluster shifted right by
+ * one column. Right hand is transparent so trackball + base layer stay usable.
+ * Toggle via combo on M + , + . + /.
+ */
+#define LAYOUT_LAYER_GAME                                                                     \
+     KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_5, _______, _______, _______, _______, _______, \
+    KC_LSFT,    KC_A,    KC_S,    KC_D,    KC_4, _______, _______, _______, _______, _______, \
+    KC_LCTL,    KC_Z,    KC_X,    KC_C,    KC_3, _______, _______, _______, _______, _______, \
+                         KC_1,  KC_SPC,    KC_2, _______, _______
 
 /**
  * \brief Add Home Row mod to a layout.
@@ -235,6 +252,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [LAYER_NUMERAL] = LAYOUT_wrapper(LAYOUT_LAYER_NUMERAL),
   [LAYER_POINTER] = LAYOUT_wrapper(LAYOUT_LAYER_POINTER),
   [LAYER_SYMBOLS] = LAYOUT_wrapper(LAYOUT_LAYER_SYMBOLS),
+  [LAYER_GAME] = LAYOUT_wrapper(LAYOUT_LAYER_GAME),
 };
 // clang-format on
 
@@ -248,17 +266,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             caret_scroll_mode_y = record->event.pressed;
             return false;
         case VS_DEF:
-            tap_code(KC_BTN1);
+            tap_code(MS_BTN1);
             wait_ms(10);
             tap_code(KC_F12);
             return false;
         case VS_IMPL:
-            tap_code(KC_BTN1);
+            tap_code(MS_BTN1);
             wait_ms(10);
             tap_code16(LCTL(KC_F12));
             return false;
         case VS_REF:
-            tap_code(KC_BTN1);
+            tap_code(MS_BTN1);
             wait_ms(10);
             tap_code16(LCTL(KC_K));
             wait_ms(10);
